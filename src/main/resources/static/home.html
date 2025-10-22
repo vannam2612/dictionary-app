@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Từ điển Anh - Việt</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-box.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result-box.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .result-box.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .toggle-button {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .word-list-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+
+        .word-list-container.show {
+            max-height: 2000px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            input {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📚 Từ điển Anh - Việt</h1>
+        <p>Tra cứu và quản lý từ vựng dễ dàng</p>
+    </div>
+
+    <!-- Tra từ -->
+    <div class="card">
+        <h3>🔍 Tra cứu từ vựng</h3>
+        <div class="input-group">
+            <input id="search" type="text" placeholder="Nhập từ tiếng Anh cần tra..." onkeypress="if(event.key==='Enter') searchWord()">
+            <button onclick="searchWord()">Tra nghĩa</button>
+        </div>
+        <div id="result" class="result-box" style="display:none;"></div>
+    </div>
+
+    <!-- Thêm từ mới -->
+    <div class="card">
+        <h3>➕ Thêm từ mới</h3>
+        <div class="input-group">
+            <input id="english" type="text" placeholder="Từ tiếng Anh..." onkeypress="if(event.key==='Enter') document.getElementById('vietnamese').focus()">
+            <input id="vietnamese" type="text" placeholder="Nghĩa tiếng Việt..." onkeypress="if(event.key==='Enter') addWord()">
+            <button onclick="addWord()">Thêm từ</button>
+        </div>
+        <div id="add-result" class="result-box" style="display:none;"></div>
+    </div>
+
+    <!-- Danh sách từ -->
+    <div class="card">
+        <h3>📋 Danh sách từ vựng</h3>
+        <button class="toggle-button" onclick="toggleWordList()">
+            <span id="toggle-text">▼ Xem tất cả từ vựng</span>
+        </button>
+        <div id="word-list-container" class="word-list-container">
+            <div id="word-list"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let isListVisible = false;
+    let isListLoaded = false;
+
+    // Toggle hiển thị danh sách
+    function toggleWordList() {
+        const container = document.getElementById('word-list-container');
+        const toggleText = document.getElementById('toggle-text');
+
+        isListVisible = !isListVisible;
+
+        if (isListVisible) {
+            container.classList.add('show');
+            toggleText.textContent = '▲ Ẩn danh sách';
+            if (!isListLoaded) {
+                loadAllWords();
+            }
+        } else {
+            container.classList.remove('show');
+            toggleText.textContent = '▼ Xem tất cả từ vựng';
+        }
+    }
+
+    // Tra nghĩa từ
+    async function searchWord() {
+        const word = document.getElementById("search").value.trim();
+        const resultBox = document.getElementById("result");
+
+        if (!word) {
+            showResult(resultBox, "Vui lòng nhập từ cần tra!", "error");
+            return;
+        }
+
+        resultBox.style.display = "flex";
+        resultBox.className = "result-box";
+        resultBox.innerHTML = '<div class="spinner"></div>';
+
+        try {
+            const res = await fetch(`/word/search/${word}`);
+            if (res.ok) {
+                const data = await res.json();
+                if (data.code === 1000 && data.result) {
+                    showResult(resultBox, `<strong>${word}</strong> ➜ ${data.result.vietnamese}`, "success");
+                } else {
+                    showResult(resultBox, `Không tìm thấy từ "${word}"`, "error");
+                }
+            } else {
+                showResult(resultBox, "Lỗi khi kết nối API!", "error");
+            }
+        } catch (error) {
+            console.error(error);
+            showResult(resultBox, "Đã xảy ra lỗi kết nối!", "error");
+        }
+    }
+
+    // Thêm từ mới
+    async function addWord() {
+        const english = document.getElementById("english").value.trim();
+        const vietnamese = document.getElementById("vietnamese").value.trim();
+        const addResultBox = document.getElementById("add-result");
+
+        if (!english || !vietnamese) {
+            showResult(addResultBox, "Vui lòng nhập đầy đủ cả hai trường!", "error");
+            return;
+        }
+
+        addResultBox.style.display = "flex";
+        addResultBox.className = "result-box";
+        addResultBox.innerHTML = '<div class="spinner"></div>';
+
+        try {
+            const res = await fetch("/word/create", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ english, vietnamese })
+            });
+
+            const data = await res.json();
+            if (res.ok && data.code === 1000) {
+                showResult(addResultBox, `✅ Đã thêm từ "${english}" thành công!`, "success");
+                document.getElementById("english").value = "";
+                document.getElementById("vietnamese").value = "";
+
+                if (isListVisible) {
+                    loadAllWords();
+                } else {
+                    isListLoaded = false;
+                }
+            } else {
+                showResult(addResultBox, "❌ Không thể thêm từ! Có thể từ này đã tồn tại.", "error");
+            }
+        } catch (error) {
+            console.error(error);
+            showResult(addResultBox, "Đã xảy ra lỗi kết nối!", "error");
+        }
+    }
+
+    // Tải danh sách tất cả từ
+    async function loadAllWords() {
+        const listDiv = document.getElementById("word-list");
+        listDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>Đang tải dữ liệu...</p></div>';
+
+        try {
+            const res = await fetch("/word/all");
+            if (res.ok) {
+                const data = await res.json();
+                if (data.code === 1000 && Array.isArray(data.result)) {
+                    if (data.result.length === 0) {
+                        listDiv.innerHTML = '<div class="empty-state">📭 Chưa có từ nào trong danh sách.<br>Hãy thêm từ mới để bắt đầu!</div>';
+                        return;
+                    }
+
+                    let html = `<table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>English</th>
+                                    <th>Vietnamese</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+
+                    data.result.forEach(w => {
+                        html += `<tr>
+                                <td>${w.id}</td>
+                                <td><strong>${w.english}</strong></td>
+                                <td>${w.vietnamese}</td>
+                            </tr>`;
+                    });
+
+                    html += "</tbody></table>";
+                    listDiv.innerHTML = html;
+                    isListLoaded = true;
+                } else {
+                    listDiv.innerHTML = '<div class="empty-state">⚠️ Không thể tải dữ liệu!</div>';
+                }
+            } else {
+                listDiv.innerHTML = '<div class="empty-state">❌ Lỗi khi kết nối API!</div>';
+            }
+        } catch (error) {
+            console.error(error);
+            listDiv.innerHTML = '<div class="empty-state">❌ Đã xảy ra lỗi kết nối!</div>';
+        }
+    }
+
+    // Hàm hiển thị kết quả
+    function showResult(element, message, type) {
+        element.style.display = "flex";
+        element.className = `result-box ${type}`;
+        element.innerHTML = message;
+    }
+</script>
+</body>
+</html>
